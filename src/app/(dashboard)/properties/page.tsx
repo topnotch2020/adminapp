@@ -25,6 +25,7 @@ import {
 } from "@/lib/labels";
 import type { Property } from "@/types/domain";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -36,7 +37,7 @@ import {
   Search,
   UserRound,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const PAGE_SIZE = 12;
 const idOf = (property: Property) => property.id || property._id || "";
@@ -56,6 +57,7 @@ export default function PropertiesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [view, setView] = useState<"cards" | "table">("cards");
   const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activePropertyId, setActivePropertyId] = useState<string | null>(null);
 
   const loadProperties = useCallback(async () => {
@@ -75,6 +77,7 @@ export default function PropertiesPage() {
       ]);
       setProperties(listResponse.items ?? []);
       setStats(statsResponse);
+      setSelectedIds([]);
       setPage(1);
     } catch {
       showToast({ type: "error", title: "Unable to load properties" });
@@ -88,10 +91,41 @@ export default function PropertiesPage() {
     void loadProperties();
   }, [loadProperties]);
 
-  const { iconActions, fullActions, dialog } = usePropertyActions(loadProperties);
+  const { iconActions, fullActions, bulkActions, bulkBusy, dialog } = usePropertyActions(loadProperties);
 
-  const paged = properties.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const paged = useMemo(
+    () => properties.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [page, properties]
+  );
   const totalPages = Math.max(1, Math.ceil(properties.length / PAGE_SIZE));
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedProperties = useMemo(
+    () => properties.filter((item) => selectedSet.has(idOf(item))),
+    [properties, selectedSet]
+  );
+  const visibleIds = useMemo(() => paged.map(idOf).filter(Boolean), [paged]);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedSet.has(id));
+  const someVisibleSelected = visibleIds.some((id) => selectedSet.has(id));
+  const allInViewSelected =
+    properties.length > 0 && properties.every((item) => selectedSet.has(idOf(item)));
+
+  const toggleSelectOne = (id: string) => {
+    if (!id) return;
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const toggleSelectPage = () => {
+    setSelectedIds((prev) =>
+      allVisibleSelected
+        ? prev.filter((id) => !visibleIds.includes(id))
+        : Array.from(new Set([...prev, ...visibleIds]))
+    );
+  };
+
+  const selectAllInView = () => {
+    setSelectedIds(properties.map(idOf).filter(Boolean));
+  };
+
   const activeProperty = properties.find((item) => idOf(item) === activePropertyId) || null;
   const hasFilters =
     Boolean(search || areaFilter || brokerId) ||
@@ -235,8 +269,56 @@ export default function PropertiesPage() {
               Clear filters
             </button>
           ) : null}
+          {!loading && paged.length > 0 ? (
+            <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium muted hover:text-[var(--foreground)]">
+              <input
+                type="checkbox"
+                aria-label="Select all on this page"
+                checked={allVisibleSelected}
+                ref={(element) => {
+                  if (element) element.indeterminate = !allVisibleSelected && someVisibleSelected;
+                }}
+                onChange={toggleSelectPage}
+              />
+              Select page ({paged.length})
+            </label>
+          ) : null}
         </div>
       </div>
+
+      {selectedProperties.length > 0 ? (
+        <div
+          className="panel-elevated sticky top-3 z-20 flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm"
+          style={{
+            background: "var(--sidebar-active)",
+            borderColor: "color-mix(in srgb, var(--primary) 35%, var(--border))",
+          }}
+        >
+          <span className="font-semibold" style={{ color: "var(--primary)" }}>
+            {selectedProperties.length} selected
+          </span>
+          {allVisibleSelected && !allInViewSelected && properties.length > paged.length ? (
+            <button
+              type="button"
+              className="text-xs font-medium underline underline-offset-2"
+              style={{ color: "var(--primary)" }}
+              onClick={selectAllInView}
+            >
+              Select all {properties.length} in view
+            </button>
+          ) : null}
+          <span className="muted">·</span>
+          {bulkActions(selectedProperties)}
+          <button
+            type="button"
+            disabled={bulkBusy}
+            className="ml-auto text-xs font-medium muted hover:text-[var(--foreground)] disabled:opacity-50"
+            onClick={() => setSelectedIds([])}
+          >
+            Clear selection
+          </button>
+        </div>
+      ) : null}
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -257,20 +339,36 @@ export default function PropertiesPage() {
         </div>
       ) : view === "cards" ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {paged.map((property) => (
-            <PropertyCard
-              key={idOf(property)}
-              property={property}
-              onOpen={() => setActivePropertyId(idOf(property))}
-              actions={iconActions(property)}
-            />
-          ))}
+          {paged.map((property) => {
+            const id = idOf(property);
+            return (
+              <PropertyCard
+                key={id}
+                property={property}
+                selected={selectedSet.has(id)}
+                onToggleSelect={() => toggleSelectOne(id)}
+                onOpen={() => setActivePropertyId(id)}
+                actions={iconActions(property)}
+              />
+            );
+          })}
         </div>
       ) : (
         <div className="panel overflow-x-auto">
           <table className="data-table min-w-[900px]">
             <thead>
               <tr>
+                <th className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all on this page"
+                    checked={allVisibleSelected}
+                    ref={(element) => {
+                      if (element) element.indeterminate = !allVisibleSelected && someVisibleSelected;
+                    }}
+                    onChange={toggleSelectPage}
+                  />
+                </th>
                 <th>Property</th>
                 <th>Status</th>
                 <th>Broker</th>
@@ -281,12 +379,27 @@ export default function PropertiesPage() {
             </thead>
             <tbody>
               {paged.map((property) => {
+                const id = idOf(property);
+                const isSelected = selectedSet.has(id);
                 const statusInfo = propertyStatus(property.status);
                 const typeInfo = listingTypeInfo(property.listingType);
                 const broker = brokerOf(property);
                 const cover = coverImage(property);
                 return (
-                  <tr key={idOf(property)} className="cursor-pointer" onClick={() => setActivePropertyId(idOf(property))}>
+                  <tr
+                    key={id}
+                    className="cursor-pointer"
+                    style={isSelected ? { background: "var(--sidebar-active)" } : undefined}
+                    onClick={() => setActivePropertyId(id)}
+                  >
+                    <td onClick={(event) => event.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${propertyTitle(property)}`}
+                        checked={isSelected}
+                        onChange={() => toggleSelectOne(id)}
+                      />
+                    </td>
                     <td>
                       <div className="flex items-center gap-3">
                         <PropertyImage
@@ -397,10 +510,14 @@ function ExpiryLabel({ expiresAt }: { expiresAt?: string }) {
 
 function PropertyCard({
   property,
+  selected,
+  onToggleSelect,
   onOpen,
   actions,
 }: {
   property: Property;
+  selected: boolean;
+  onToggleSelect: () => void;
   onOpen: () => void;
   actions: React.ReactNode;
 }) {
@@ -413,14 +530,41 @@ function PropertyCard({
   return (
     <article
       className="panel group flex cursor-pointer flex-col overflow-hidden transition hover:shadow-md"
+      style={selected ? { borderColor: "var(--primary)", boxShadow: "0 0 0 2px var(--ring)" } : undefined}
       onClick={onOpen}
     >
       <div className="relative">
         <PropertyImage url={cover} alt={propertyTitle(property)} className="h-48 w-full" width={720} height={432} />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-10">
           <Chip tone={statusInfo.tone} elevated>{statusInfo.label}</Chip>
           <Chip tone={typeInfo.tone} dot={false} elevated>For {typeInfo.label.toLowerCase()}</Chip>
         </div>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={selected}
+          aria-label={`Select ${propertyTitle(property)}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleSelect();
+          }}
+          className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-lg border shadow-sm transition"
+          style={
+            selected
+              ? {
+                  background: "var(--primary)",
+                  borderColor: "var(--primary)",
+                  color: "var(--primary-foreground)",
+                }
+              : {
+                  background: "color-mix(in srgb, var(--surface) 88%, transparent)",
+                  borderColor: "var(--border)",
+                  color: "transparent",
+                }
+          }
+        >
+          <Check size={14} strokeWidth={3} />
+        </button>
         {photoCount > 1 ? (
           <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">
             {photoCount} photos

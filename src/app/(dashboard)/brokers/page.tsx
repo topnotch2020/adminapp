@@ -4,15 +4,18 @@ import { brokersApi } from "@/lib/api/modules/brokers";
 import { useToast } from "@/components/providers/toast-provider";
 import { IconButton } from "@/components/ui/icon-button";
 import { BrokerAvatar } from "@/components/brokers/broker-avatar";
+import { CreateBrokerForm } from "@/components/brokers/create-broker-form";
 import {
   RoleSelect,
   StatusSelect,
   useBrokerControls,
   type BrokerStatusValue,
 } from "@/components/brokers/broker-controls";
+import { CreatePropertyForm } from "@/components/properties/create-property-form";
+import { DetailSidebar } from "@/components/ui/detail-sidebar";
 import { BROKER_STATUS, brokerStatus, formatDate } from "@/lib/labels";
 import { Broker } from "@/types/domain";
-import { ChevronLeft, ChevronRight, ChevronRight as Open, RefreshCcw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronRight as Open, RefreshCcw, Search, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -29,6 +32,8 @@ export default function BrokersPage() {
   const [status, setStatus] = useState<"ALL" | BrokerStatusValue>("ALL");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [postForBroker, setPostForBroker] = useState<Broker | null>(null);
 
   const loadBrokers = useCallback(async () => {
     setLoading(true);
@@ -126,7 +131,16 @@ export default function BrokersPage() {
               <h2 className="text-sm font-semibold">Accounts</h2>
               <p className="text-xs muted">{loading ? "Loading…" : `${brokers.length} accounts`}</p>
             </div>
-            <IconButton label="Refresh" icon={<RefreshCcw size={15} />} onClick={() => void loadBrokers()} />
+            <div className="flex items-center gap-2">
+              <IconButton label="Refresh" icon={<RefreshCcw size={15} />} onClick={() => void loadBrokers()} />
+              <button
+                type="button"
+                className="btn-primary inline-flex items-center gap-1.5"
+                onClick={() => setRegisterOpen(true)}
+              >
+                <UserPlus size={15} /> Register broker
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
             <div className="relative sm:col-span-2">
@@ -285,6 +299,52 @@ export default function BrokersPage() {
           </div>
         ) : null}
       </div>
+      <DetailSidebar
+        open={registerOpen}
+        title="Register broker"
+        subtitle="Create a broker profile on their behalf"
+        onClose={() => setRegisterOpen(false)}
+        widthClassName="max-w-xl"
+      >
+        {registerOpen ? (
+          <CreateBrokerForm
+            onCancel={() => setRegisterOpen(false)}
+            onCreated={() => {
+              setRegisterOpen(false);
+              void loadBrokers();
+            }}
+            onCreatedAndPost={(broker) => {
+              setRegisterOpen(false);
+              setPostForBroker(broker);
+              void loadBrokers();
+            }}
+          />
+        ) : null}
+      </DetailSidebar>
+
+      <DetailSidebar
+        open={Boolean(postForBroker)}
+        title="New property"
+        subtitle={
+          postForBroker
+            ? `Listed on the app under ${`${postForBroker.fname ?? ""} ${postForBroker.lname ?? ""}`.trim() || "broker"}`
+            : undefined
+        }
+        onClose={() => setPostForBroker(null)}
+        widthClassName="max-w-3xl"
+      >
+        {postForBroker ? (
+          <CreatePropertyForm
+            key={postForBroker._id}
+            initialBroker={postForBroker}
+            onCancel={() => setPostForBroker(null)}
+            onCreated={() => {
+              setPostForBroker(null);
+              void loadBrokers();
+            }}
+          />
+        ) : null}
+      </DetailSidebar>
       {dialog}
     </section>
   );
