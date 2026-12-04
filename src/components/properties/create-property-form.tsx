@@ -4,6 +4,7 @@ import { brokersApi, type BrokerPostingQuota } from "@/lib/api/modules/brokers";
 import { propertiesApi, type CreatePropertyPayload } from "@/lib/api/modules/properties";
 import { uploadsApi } from "@/lib/api/modules/uploads";
 import { useToast } from "@/components/providers/toast-provider";
+import { CreateBrokerForm } from "@/components/brokers/create-broker-form";
 import { AreaAutocomplete } from "@/components/ui/area-autocomplete";
 import { sizedImageUrl } from "./property-image";
 import { Chip } from "@/components/ui/chip";
@@ -16,6 +17,7 @@ import {
   Search,
   Star,
   Trash2,
+  UserPlus,
   UserRound,
   X,
 } from "lucide-react";
@@ -788,7 +790,7 @@ function PhotoUploader({
   );
 }
 
-/** Search brokers by name, email or phone and pick one. */
+/** Search brokers by name, email or phone and pick one, or register a new broker inline. */
 function BrokerPicker({
   value,
   onChange,
@@ -800,9 +802,10 @@ function BrokerPicker({
   const [results, setResults] = useState<Broker[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchedFor, setSearchedFor] = useState("");
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    if (value || !query.trim()) return;
+    if (value || creating || !query.trim()) return;
     const term = query.trim();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -817,7 +820,7 @@ function BrokerPicker({
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [query, value]);
+  }, [creating, query, value]);
 
   if (value) {
     return (
@@ -832,10 +835,24 @@ function BrokerPicker({
             {[value.phone, value.email].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <button className="btn-secondary !px-3 !py-1.5 text-xs" onClick={() => onChange(null)}>
+        <button type="button" className="btn-secondary !px-3 !py-1.5 text-xs" onClick={() => onChange(null)}>
           Change
         </button>
       </div>
+    );
+  }
+
+  if (creating) {
+    return (
+      <CreateBrokerForm
+        inline
+        onCancel={() => setCreating(false)}
+        onCreated={(created) => {
+          setCreating(false);
+          setQuery("");
+          onChange(created);
+        }}
+      />
     );
   }
 
@@ -844,73 +861,91 @@ function BrokerPicker({
   const showPanel = term.length > 0;
 
   return (
-    <div className="relative">
+    <div className="space-y-2">
       <div className="relative">
-        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 muted" />
-        <input
-          className={`${INPUT} pl-9 pr-9`}
-          placeholder="Search broker by name, email or phone"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoFocus
-        />
-        {query ? (
-          <button
-            type="button"
-            aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 muted"
-            onClick={() => setQuery("")}
+        <div className="relative">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 muted" />
+          <input
+            className={`${INPUT} pl-9 pr-9`}
+            placeholder="Search broker by name, email or phone"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoFocus
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 muted"
+              onClick={() => setQuery("")}
+            >
+              <X size={14} />
+            </button>
+          ) : null}
+        </div>
+
+        {showPanel ? (
+          <div
+            className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl border p-1 shadow-lg"
+            style={{ borderColor: "var(--border)", background: "var(--surface)" }}
           >
-            <X size={14} />
-          </button>
+            {!settled ? (
+              Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="flex items-center gap-3 p-2">
+                  <div className="skeleton h-9 w-9 !rounded-full" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="skeleton h-3 w-1/3" />
+                    <div className="skeleton h-2.5 w-1/2" />
+                  </div>
+                </div>
+              ))
+            ) : results.length === 0 ? (
+              <div className="flex flex-col items-center gap-1.5 px-3 py-6 text-center">
+                <UserRound size={18} className="muted" />
+                <p className="text-sm">No brokers match &quot;{term}&quot;</p>
+                <p className="text-xs muted">Try a name, phone number or email</p>
+                <button
+                  type="button"
+                  className="btn-secondary mt-1 inline-flex items-center gap-1.5 !py-1.5 text-xs"
+                  onClick={() => setCreating(true)}
+                >
+                  <UserPlus size={13} /> Register new broker
+                </button>
+              </div>
+            ) : (
+              results.map((broker) => (
+                <button
+                  key={broker._id}
+                  type="button"
+                  className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-[var(--surface-2)]"
+                  onClick={() => {
+                    onChange(broker);
+                    setQuery("");
+                  }}
+                >
+                  <Avatar broker={broker} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{brokerName(broker)}</p>
+                    <p className="truncate text-xs muted">
+                      {[broker.phone, broker.email].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  {broker.status ? <StatusBadge status={broker.status} /> : null}
+                </button>
+              ))
+            )}
+          </div>
         ) : null}
       </div>
 
-      {showPanel ? (
-        <div
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl border p-1 shadow-lg"
-          style={{ borderColor: "var(--border)", background: "var(--surface)" }}
-        >
-          {!settled ? (
-            Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-3 p-2">
-                <div className="skeleton h-9 w-9 !rounded-full" />
-                <div className="flex-1 space-y-1.5">
-                  <div className="skeleton h-3 w-1/3" />
-                  <div className="skeleton h-2.5 w-1/2" />
-                </div>
-              </div>
-            ))
-          ) : results.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 px-3 py-6 text-center">
-              <UserRound size={18} className="muted" />
-              <p className="text-sm">No brokers match &quot;{term}&quot;</p>
-              <p className="text-xs muted">Try a name, phone number or email</p>
-            </div>
-          ) : (
-            results.map((broker) => (
-              <button
-                key={broker._id}
-                type="button"
-                className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-[var(--surface-2)]"
-                onClick={() => {
-                  onChange(broker);
-                  setQuery("");
-                }}
-              >
-                <Avatar broker={broker} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{brokerName(broker)}</p>
-                  <p className="truncate text-xs muted">
-                    {[broker.phone, broker.email].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                {broker.status ? <StatusBadge status={broker.status} /> : null}
-              </button>
-            ))
-          )}
-        </div>
-      ) : null}
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 text-xs font-medium hover:underline"
+        style={{ color: "var(--primary)" }}
+        onClick={() => setCreating(true)}
+      >
+        <UserPlus size={13} /> Broker not listed? Register new broker
+      </button>
     </div>
   );
 }
