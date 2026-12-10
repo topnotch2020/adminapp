@@ -188,7 +188,6 @@ export function CreatePropertyForm({ onCreated, onCancel, initialBroker = null }
     if (!subArea.trim()) return "Enter sub-area";
     if (!city.trim()) return "Enter city";
     if (isRent && !availableImmediately && !availableFrom) return "Pick the available-from date";
-    if (images.length === 0) return "Upload at least 1 photo";
     return null;
   };
 
@@ -223,7 +222,9 @@ export function CreatePropertyForm({ onCreated, onCancel, initialBroker = null }
         city: city.trim(),
         pincode: pincode.trim() || undefined,
       },
-      images: images.map((url, index) => ({ url, type: "INTERIOR", isPrimary: index === primaryIndex })),
+      images: images.length
+        ? images.map((url, index) => ({ url, type: "INTERIOR", isPrimary: index === primaryIndex }))
+        : undefined,
     };
 
     setSubmitting(true);
@@ -416,7 +417,7 @@ export function CreatePropertyForm({ onCreated, onCancel, initialBroker = null }
       <Card
         step={6}
         title="Photos"
-        hint={`${images.length}/${MAX_IMAGES} added · the cover photo is shown first on the app`}
+        hint={`Optional · ${images.length}/${MAX_IMAGES} added · the cover photo is shown first on the app`}
       >
         <PhotoUploader
           images={images}
