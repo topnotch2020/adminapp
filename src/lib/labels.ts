@@ -134,3 +134,18 @@ export function formatDate(value?: string, withTime = false) {
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
 }
+
+/** Last 10 digits when at least 10 digits are present, otherwise "". */
+export function normalizePhone(value?: string | null): string {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : "";
+}
+
+/** Standard Indian display format: "+91 98765 43210". Returns "" when empty. */
+export function formatPhone(value?: string | null): string {
+  const trimmed = String(value ?? "").trim();
+  if (!trimmed) return "";
+  const p = normalizePhone(trimmed);
+  if (!p) return trimmed.startsWith("+") ? trimmed : `+91 ${trimmed}`;
+  return `+91 ${p.slice(0, 5)} ${p.slice(5)}`;
+}

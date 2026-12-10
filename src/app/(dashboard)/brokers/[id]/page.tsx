@@ -16,6 +16,7 @@ import {
   coverImage,
   expiryText,
   formatDate,
+  formatPhone,
   formatPrice,
   propertyAddress,
   propertyStatus,
@@ -133,8 +134,8 @@ export default function BrokerProfilePage() {
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs muted">
                 {broker.phone ? (
-                  <button type="button" className="inline-flex items-center gap-1 hover:text-[var(--foreground)]" onClick={() => copy(broker.phone!, "Phone")}>
-                    <Phone size={12} /> {broker.phone} <Copy size={11} className="opacity-60" />
+                  <button type="button" className="inline-flex items-center gap-1 hover:text-[var(--foreground)]" onClick={() => copy(formatPhone(broker.phone), "Phone")}>
+                    <Phone size={12} /> {formatPhone(broker.phone)} <Copy size={11} className="opacity-60" />
                   </button>
                 ) : null}
                 {broker.email ? (

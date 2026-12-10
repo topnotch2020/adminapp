@@ -8,7 +8,7 @@ import { CreateBrokerForm } from "@/components/brokers/create-broker-form";
 import { AreaAutocomplete } from "@/components/ui/area-autocomplete";
 import { sizedImageUrl } from "./property-image";
 import { Chip } from "@/components/ui/chip";
-import { brokerStatus } from "@/lib/labels";
+import { brokerStatus, formatPhone } from "@/lib/labels";
 import type { Broker } from "@/types/domain";
 import {
   Check,
@@ -833,7 +833,7 @@ function BrokerPicker({
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{brokerName(value)}</p>
           <p className="truncate text-xs muted">
-            {[value.phone, value.email].filter(Boolean).join(" · ")}
+            {[formatPhone(value.phone), value.email].filter(Boolean).join(" · ")}
           </p>
         </div>
         <button type="button" className="btn-secondary !px-3 !py-1.5 text-xs" onClick={() => onChange(null)}>
@@ -928,7 +928,7 @@ function BrokerPicker({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{brokerName(broker)}</p>
                     <p className="truncate text-xs muted">
-                      {[broker.phone, broker.email].filter(Boolean).join(" · ")}
+                      {[formatPhone(broker.phone), broker.email].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   {broker.status ? <StatusBadge status={broker.status} /> : null}

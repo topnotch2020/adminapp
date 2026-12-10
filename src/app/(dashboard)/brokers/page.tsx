@@ -13,7 +13,7 @@ import {
 } from "@/components/brokers/broker-controls";
 import { CreatePropertyForm } from "@/components/properties/create-property-form";
 import { DetailSidebar } from "@/components/ui/detail-sidebar";
-import { BROKER_STATUS, brokerStatus, formatDate } from "@/lib/labels";
+import { BROKER_STATUS, brokerStatus, formatDate, formatPhone } from "@/lib/labels";
 import { Broker } from "@/types/domain";
 import { ChevronLeft, ChevronRight, ChevronRight as Open, RefreshCcw, Search, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -249,7 +249,7 @@ export default function BrokersPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap">{broker.phone || <span className="muted">—</span>}</td>
+                    <td className="whitespace-nowrap">{formatPhone(broker.phone) || <span className="muted">—</span>}</td>
                     <td>
                       <RoleSelect
                         broker={broker}
