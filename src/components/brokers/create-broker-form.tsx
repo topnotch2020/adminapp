@@ -2,6 +2,7 @@
 
 import { useToast } from "@/components/providers/toast-provider";
 import { brokersApi, type CreateBrokerPayload } from "@/lib/api/modules/brokers";
+import { formatPhone, normalizePhone } from "@/lib/labels";
 import type { Broker } from "@/types/domain";
 import { Building2, Loader2, UserPlus } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -15,11 +16,6 @@ type Props = {
 };
 
 const INPUT = "input w-full min-w-0";
-
-const normalizePhone = (value: string) => {
-  const digits = value.replace(/\D/g, "");
-  return digits.length > 10 ? digits.slice(-10) : digits;
-};
 
 /**
  * Admin form to register a broker profile on a broker's behalf.
@@ -92,7 +88,7 @@ export function CreateBrokerForm({
       showToast({
         type: "success",
         title: "Broker registered",
-        description: `${displayName} (${broker.phone}) is ready.`,
+        description: `${displayName} (${formatPhone(broker.phone)}) is ready.`,
       });
       if (intent === "post" && onCreatedAndPost) {
         onCreatedAndPost(broker);

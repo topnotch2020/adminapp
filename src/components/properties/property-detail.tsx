@@ -7,6 +7,7 @@ import {
   daysUntil,
   expiryText,
   formatDate,
+  formatPhone,
   formatPrice,
   label,
   listingType,
@@ -199,7 +200,7 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
           <p className="font-medium">{broker.name || "Unnamed broker"}</p>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs muted">
             {broker.phone ? (
-              <span className="inline-flex items-center gap-1"><Phone size={12} /> {broker.phone}</span>
+              <span className="inline-flex items-center gap-1"><Phone size={12} /> {formatPhone(broker.phone)}</span>
             ) : null}
             {broker.email ? (
               <span className="inline-flex items-center gap-1"><Mail size={12} /> {broker.email}</span>
