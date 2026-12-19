@@ -1,3 +1,4 @@
+import { notificationType } from "@/lib/labels";
 import type { AuditLog } from "@/types/domain";
 import { Clock } from "lucide-react";
 
@@ -39,7 +40,7 @@ export function ActivityFeed({ items, loading }: { items: AuditLog[]; loading?: 
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium leading-snug">{item.message}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs muted">
-              <span className="badge badge-primary !px-2 !py-0 !text-[10px]">{item.event}</span>
+              <span className="badge badge-primary !px-2 !py-0 !text-[10px]">{notificationType(item.event)}</span>
               {item.actor ? <span>{item.actor}</span> : null}
               <span className="inline-flex items-center gap-1">
                 <Clock size={11} />

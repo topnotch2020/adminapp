@@ -9,6 +9,7 @@ import { propertiesApi } from "@/lib/api/modules/properties";
 import { subscriptionsApi } from "@/lib/api/modules/subscriptions";
 import { getApiErrorMessage } from "@/lib/admin-auth";
 import { routePaths } from "@/lib/config";
+import { brokerStatus, formatPhone, notificationType, propertyStatus } from "@/lib/labels";
 import type { Broker, Notification, Property } from "@/types/domain";
 import { AlertTriangle, Bell, Building2, CreditCard, Home, RefreshCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -75,9 +76,9 @@ export default function OperationsPage() {
     () =>
       snapshot.pendingBrokers.map((broker) => ({
         id: broker._id,
-        primary: `${broker.fname} ${broker.lname}`,
-        secondary: broker.email,
-        meta: broker.status ?? "PENDING",
+        primary: `${broker.fname} ${broker.lname}`.trim(),
+        secondary: broker.email || formatPhone(broker.phone) || "No email",
+        meta: brokerStatus(broker.status).label,
       })),
     [snapshot.pendingBrokers]
   );
@@ -88,7 +89,7 @@ export default function OperationsPage() {
         id: property._id || property.id || String(property.address?.projectName),
         primary: property.address?.projectName || "Unnamed listing",
         secondary: [property.address?.areaName, property.address?.city].filter(Boolean).join(", ") || "—",
-        meta: property.status || "UNVERIFIED",
+        meta: propertyStatus(property.status).label,
       })),
     [snapshot.pendingProperties]
   );
@@ -98,7 +99,7 @@ export default function OperationsPage() {
       snapshot.unreadNotifications.map((item) => ({
         id: item._id,
         primary: item.message,
-        secondary: item.type,
+        secondary: notificationType(item.type),
         meta: new Date(item.createdAt).toLocaleDateString(),
       })),
     [snapshot.unreadNotifications]
@@ -110,7 +111,7 @@ export default function OperationsPage() {
         id: `sub-${index}`,
         primary: item.brokerName || "Unknown broker",
         secondary: `${item.remainingSlots} of ${item.totalSlots} slots remaining`,
-        meta: item.remainingSlots === 0 ? "FULL" : "LOW",
+        meta: item.remainingSlots === 0 ? "Full" : "Low",
       })),
     [snapshot.lowCapacitySubscriptions]
   );
