@@ -3,7 +3,7 @@
 import { useToast } from "@/components/providers/toast-provider";
 import { getApiErrorMessage } from "@/lib/admin-auth";
 import { brokersApi, type CreateBrokerPayload } from "@/lib/api/modules/brokers";
-import { formatPhone, normalizePhone } from "@/lib/labels";
+import { formatPhone, normalizePhone, sanitizeIndianMobile } from "@/lib/labels";
 import type { Broker } from "@/types/domain";
 import { Building2, Loader2, UserPlus } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -51,7 +51,7 @@ export function CreateBrokerForm({
       return;
     }
     if (normalizedPhone.length !== 10) {
-      showToast({ type: "error", title: "Enter a valid 10-digit mobile number" });
+      showToast({ type: "error", title: "Enter a valid 10-digit Indian mobile number (+91)" });
       return;
     }
     if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -158,13 +158,30 @@ export function CreateBrokerForm({
           />
         </Field>
         <Field label="Mobile number" required>
-          <input
-            className={INPUT}
-            inputMode="tel"
-            placeholder="10-digit mobile number"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-          />
+          <div className="flex min-w-0 items-stretch overflow-hidden rounded-xl border focus-within:ring-2" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+            <span
+              className="flex shrink-0 select-none items-center border-r px-3 text-sm font-medium muted"
+              style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
+            >
+              +91
+            </span>
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              pattern="[0-9]{10}"
+              placeholder="9876543210"
+              aria-label="10-digit Indian mobile number"
+              className="w-full min-w-0 bg-transparent px-3 py-2 text-sm outline-none"
+              value={phone}
+              onChange={(event) => setPhone(sanitizeIndianMobile(event.target.value))}
+            />
+          </div>
+          <p className="text-[11px] muted">
+            {phone.length === 10
+              ? `Ready: +91 ${phone.slice(0, 5)} ${phone.slice(5)}`
+              : `${phone.length}/10 digits (Indian +91 mobile)`}
+          </p>
         </Field>
         <Field label="Email">
           <input
@@ -188,7 +205,7 @@ export function CreateBrokerForm({
               }
             >
               <option value="VERIFIED">Verified (ready immediately)</option>
-              <option value="PENDING_VERIFICATION">Pending verification</option>
+              <option value="PENDING_VERIFICATION">Pending Verification</option>
             </select>
           </Field>
           <Field label="Date of birth">

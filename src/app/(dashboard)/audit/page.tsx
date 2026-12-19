@@ -3,6 +3,7 @@
 import { systemApi } from "@/lib/api/modules/system";
 import { useToast } from "@/components/providers/toast-provider";
 import { getApiErrorMessage } from "@/lib/admin-auth";
+import { notificationType } from "@/lib/labels";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AuditLog } from "@/types/domain";
 
@@ -43,6 +44,7 @@ export default function AuditPage() {
         const q = search.toLowerCase();
         return (
           item.event.toLowerCase().includes(q) ||
+          notificationType(item.event).toLowerCase().includes(q) ||
           item.message.toLowerCase().includes(q) ||
           (item.actor || "").toLowerCase().includes(q) ||
           (item.target || "").toLowerCase().includes(q)
@@ -96,7 +98,7 @@ export default function AuditPage() {
             ) : (
               filtered.map((item) => (
                 <tr key={item.id} className="border-t" style={{ borderColor: "var(--border)" }}>
-                  <td className="px-4 py-3 font-medium">{item.event}</td>
+                  <td className="px-4 py-3 font-medium">{notificationType(item.event)}</td>
                   <td className="px-4 py-3">{item.message}</td>
                   <td className="px-4 py-3">{item.actor || "-"}</td>
                   <td className="px-4 py-3">{item.target || "-"}</td>

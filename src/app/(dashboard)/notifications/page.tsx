@@ -3,6 +3,7 @@
 import { notificationsApi } from "@/lib/api/modules/notifications";
 import { DetailSidebar } from "@/components/ui/detail-sidebar";
 import { useToast } from "@/components/providers/toast-provider";
+import { notificationType } from "@/lib/labels";
 import type { Notification } from "@/types/domain";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -90,7 +91,7 @@ export default function NotificationsPage() {
           >
             {typeOptions.map((type) => (
               <option value={type} key={type}>
-                {type}
+                {type === "ALL" ? "All types" : notificationType(type)}
               </option>
             ))}
           </select>
@@ -139,7 +140,7 @@ export default function NotificationsPage() {
                   "System";
                 return (
                   <tr key={notification._id} className="border-t" style={{ borderColor: "var(--border)" }}>
-                    <td className="px-4 py-3">{notification.type}</td>
+                    <td className="px-4 py-3">{notificationType(notification.type)}</td>
                     <td className="px-4 py-3">{notification.message}</td>
                     <td className="px-4 py-3">{sender}</td>
                     <td className="px-4 py-3">{recipient}</td>
@@ -188,13 +189,13 @@ export default function NotificationsPage() {
       <DetailSidebar
         open={Boolean(activeNotification)}
         title="Notification Detail View"
-        subtitle={activeNotification?.type}
+        subtitle={activeNotification ? notificationType(activeNotification.type) : undefined}
         onClose={() => setActiveId(null)}
         widthClassName="max-w-xl"
       >
         {activeNotification ? (
           <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
-            <p><span className="muted">Type:</span> {activeNotification.type}</p>
+            <p><span className="muted">Type:</span> {notificationType(activeNotification.type)}</p>
             <p><span className="muted">Status:</span> {activeNotification.unread ? "Unread" : "Read"}</p>
             <p className="md:col-span-2"><span className="muted">Message:</span> {activeNotification.message}</p>
             <p>

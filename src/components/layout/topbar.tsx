@@ -4,6 +4,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useMetrics } from "@/components/providers/metrics-provider";
 import { useTheme } from "@/components/providers/theme-provider";
 import { routePaths } from "@/lib/config";
+import { brokerRole } from "@/lib/labels";
 import { Bell, ChevronRight, Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -126,7 +127,7 @@ export function Topbar({ title }: { title: string }) {
           <p className="text-sm font-semibold">
             {user?.fname} {user?.lname}
           </p>
-          <p className="text-xs muted">{user?.role || "ADMIN"}</p>
+          <p className="text-xs muted">{brokerRole(user?.role || "ADMIN").label}</p>
         </div>
       </div>
     </header>
