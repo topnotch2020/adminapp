@@ -23,9 +23,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback((toast: Omit<ToastItem, "id">) => {
     const id = crypto.randomUUID();
     setToasts((prev) => [...prev, { ...toast, id }]);
+    const durationMs = toast.type === "error" ? 5500 : 3200;
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3200);
+    }, durationMs);
   }, []);
 
   const value = useMemo(() => ({ showToast }), [showToast]);

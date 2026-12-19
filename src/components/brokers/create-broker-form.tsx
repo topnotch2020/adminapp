@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/providers/toast-provider";
+import { getApiErrorMessage } from "@/lib/admin-auth";
 import { brokersApi, type CreateBrokerPayload } from "@/lib/api/modules/brokers";
 import { formatPhone, normalizePhone } from "@/lib/labels";
 import type { Broker } from "@/types/domain";
@@ -96,11 +97,14 @@ export function CreateBrokerForm({
         onCreated(broker);
       }
     } catch (error) {
-      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const reason = getApiErrorMessage(
+        error,
+        "Unable to register broker. Please try again."
+      );
       showToast({
         type: "error",
-        title: "Could not register broker",
-        description: message,
+        title: reason,
+        description: "Broker was not registered.",
       });
     } finally {
       setSubmitting(null);
