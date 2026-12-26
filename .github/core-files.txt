@@ -1,0 +1,22 @@
+# Files that define the architecture. Changing one needs an ARCHITECTURE.md update.
+# An entry ending in "/" covers a folder. Keep .claude/settings.json in step with this list.
+
+# Documentation and change control
+ARCHITECTURE.md
+CONTRIBUTING.md
+AGENTS.md
+CLAUDE.md
+.github/
+.claude/
+
+# Application
+src/app/layout.tsx
+src/app/(dashboard)/layout.tsx
+src/components/providers/
+src/lib/admin-auth.ts
+src/lib/api/
+src/lib/auth-storage.ts
+src/lib/config.ts
+next.config.ts
+package.json
+tsconfig.json

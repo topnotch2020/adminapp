@@ -1,0 +1,33 @@
+name: Change control
+
+# pull_request_target and the base checkout make the check run the trusted copy
+# of the script. Never check out or run the pull request's code here.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref || github.sha }}
+          persist-credentials: false
+      - run: |
+          if [ ! -f .github/scripts/change-control.mjs ]; then
+            echo "The base branch has no change-control script yet."
+            exit 0
+          fi
+          node .github/scripts/change-control.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

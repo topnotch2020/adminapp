@@ -2,11 +2,14 @@
 
 import { Chip } from "@/components/ui/chip";
 import {
+  FLOOR_LEVEL_LABEL,
   FURNISHING_LABEL,
+  PROPERTY_AGE_LABEL,
   brokerOf,
   daysUntil,
   expiryText,
   formatDate,
+  formatPhone,
   formatPrice,
   label,
   listingType,
@@ -19,14 +22,6 @@ import { Clock, ExternalLink, Eye, Mail, MapPin, Phone, ShieldCheck } from "luci
 import { PropertyImage } from "./property-image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-
-const AGE_LABEL: Record<string, string> = {
-  NEW: "New",
-  UNDER_CONSTRUCTION: "Under construction",
-  LESS_THAN_5_YEARS: "Less than 5 years",
-  "5_TO_10_YEARS": "5–10 years",
-  GREATER_THAN_10_YEARS: "More than 10 years",
-};
 
 const rupees = (value?: number) => (value ? `₹${value.toLocaleString("en-IN")}` : undefined);
 
@@ -66,13 +61,13 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
         ] as [string, ReactNode][])
       : []),
     ["Furnishing", label(FURNISHING_LABEL, property.furnishing)],
-    ["Property age", label(AGE_LABEL, property.propertyAge)],
+    ["Property age", label(PROPERTY_AGE_LABEL, property.propertyAge)],
     ["Carpet area", property.area?.carpet ? `${property.area.carpet} sq ft` : undefined],
     ["Built-up area", property.area?.builtUp ? `${property.area.builtUp} sq ft` : undefined],
     [
       "Floor",
       [
-        property.floor?.level && label({}, property.floor.level),
+        property.floor?.level && label(FLOOR_LEVEL_LABEL, property.floor.level),
         property.floor?.totalFloors && `${property.floor.totalFloors} floors`,
       ]
         .filter(Boolean)
@@ -199,7 +194,7 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
           <p className="font-medium">{broker.name || "Unnamed broker"}</p>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs muted">
             {broker.phone ? (
-              <span className="inline-flex items-center gap-1"><Phone size={12} /> {broker.phone}</span>
+              <span className="inline-flex items-center gap-1"><Phone size={12} /> {formatPhone(broker.phone)}</span>
             ) : null}
             {broker.email ? (
               <span className="inline-flex items-center gap-1"><Mail size={12} /> {broker.email}</span>
