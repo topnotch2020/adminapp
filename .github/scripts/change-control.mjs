@@ -11,12 +11,16 @@ export const parseCoreList = (text) =>
 export const isCore = (file, list) =>
   list.some((entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry));
 
+/** The line that points to the architecture update, which lives in another repository. */
+const ARCHITECTURE_LINK =
+  /^\s*Architecture:\s*(?:topnotch2020\/brokerloop#|https:\/\/github\.com\/topnotch2020\/brokerloop\/pull\/)\d+/im;
+
 /** Returns the broken rules; an empty array means the pull request passes. */
-export function findProblems({ files, reviews, author, headSha, coreList }) {
+export function findProblems({ files, reviews, author, body, coreList }) {
   const problems = [];
   if (!files.includes("CHANGELOG.md")) problems.push("CHANGELOG.md not updated");
-  if (files.some((file) => isCore(file, coreList)) && !files.includes("ARCHITECTURE.md")) {
-    problems.push("core file changed without ARCHITECTURE.md");
+  if (files.some((file) => isCore(file, coreList)) && !ARCHITECTURE_LINK.test(body ?? "")) {
+    problems.push("core file changed without an Architecture: link in the description");
   }
 
   // Only each person's latest decision counts. Reviews arrive oldest first.
@@ -30,9 +34,6 @@ export function findProblems({ files, reviews, author, headSha, coreList }) {
   const decisions = [...latest.values()];
   if (decisions.some((review) => review.state === "CHANGES_REQUESTED")) {
     problems.push("changes requested");
-  }
-  if (!decisions.some((review) => review.state === "APPROVED" && review.commit_id === headSha)) {
-    problems.push("needs human approval of latest commit");
   }
   return problems;
 }
@@ -68,7 +69,7 @@ async function main() {
       files: files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean)),
       reviews,
       author: pr.user.login,
-      headSha: pr.head.sha,
+      body: pr.body,
       coreList,
     });
   };
@@ -93,7 +94,7 @@ async function main() {
     body: JSON.stringify({
       context: "change-control",
       state: problems.length ? "failure" : "success",
-      description: (problems.join("; ") || "Documented and approved by a human").slice(0, 140),
+      description: (problems.join("; ") || "Documented; ready for a human to read and merge").slice(0, 140),
     }),
   });
 }

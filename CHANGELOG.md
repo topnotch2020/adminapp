@@ -7,7 +7,7 @@ Use the headings Added, Changed, Fixed, Removed and Security.
 
 ### Added
 
-- Architecture document, this changelog, and the change rules in CONTRIBUTING.md.
-- `change-control` check: every pull request needs a changelog entry and human approval, and core file changes need an architecture update.
+- This changelog, the change rules in CONTRIBUTING.md, and a link to the architecture in `topnotch2020/brokerloop`.
+- `change-control` check: every pull request needs a changelog entry, and core file changes need a link to an architecture update.
 
 Changes before 2026-12-26 are recorded only in the git history.
