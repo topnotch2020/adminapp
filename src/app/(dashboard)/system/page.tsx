@@ -7,6 +7,17 @@ import { marketingApi } from "@/lib/api/modules/marketing";
 import { systemApi } from "@/lib/api/modules/system";
 import { useToast } from "@/components/providers/toast-provider";
 import { getApiErrorMessage } from "@/lib/admin-auth";
+import {
+  FLOOR_LEVEL_LABEL,
+  FURNISHING_LABEL,
+  PROPERTY_TYPE_LABEL,
+  brokerRole,
+  brokerStatus,
+  label,
+  listingType,
+  notificationType,
+  propertyStatus,
+} from "@/lib/labels";
 import { FormEvent, useEffect, useState } from "react";
 import type { AuditLog } from "@/types/domain";
 
@@ -102,13 +113,13 @@ export default function SystemPage() {
           <p className="mt-3 text-sm text-slate-500">Loading metadata...</p>
         ) : (
           <div className="mt-3 grid gap-2 text-sm">
-            <p>Property Types: {(meta.propertyTypes || []).join(", ") || "-"}</p>
-            <p>Floor Levels: {(meta.floorLevels || []).join(", ") || "-"}</p>
-            <p>Furnishing: {(meta.furnishing || []).join(", ") || "-"}</p>
-            <p>Listing Types: {(meta.listingTypes || []).join(", ") || "-"}</p>
-            <p>Property Statuses: {(meta.propertyStatuses || []).join(", ") || "-"}</p>
-            <p>Broker Roles: {(meta.brokerRoles || []).join(", ") || "-"}</p>
-            <p>Broker Statuses: {(meta.brokerStatuses || []).join(", ") || "-"}</p>
+            <p>Property Types: {(meta.propertyTypes || []).map((v) => label(PROPERTY_TYPE_LABEL, v)).join(", ") || "-"}</p>
+            <p>Floor Levels: {(meta.floorLevels || []).map((v) => label(FLOOR_LEVEL_LABEL, v)).join(", ") || "-"}</p>
+            <p>Furnishing: {(meta.furnishing || []).map((v) => label(FURNISHING_LABEL, v)).join(", ") || "-"}</p>
+            <p>Listing Types: {(meta.listingTypes || []).map((v) => listingType(v).label).join(", ") || "-"}</p>
+            <p>Property Statuses: {(meta.propertyStatuses || []).map((v) => propertyStatus(v).label).join(", ") || "-"}</p>
+            <p>Broker Roles: {(meta.brokerRoles || []).map((v) => brokerRole(v).label).join(", ") || "-"}</p>
+            <p>Broker Statuses: {(meta.brokerStatuses || []).map((v) => brokerStatus(v).label).join(", ") || "-"}</p>
           </div>
         )}
       </div>
@@ -186,7 +197,7 @@ export default function SystemPage() {
                 className="rounded-xl border px-3 py-2 text-sm"
                 style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
               >
-                <p className="font-medium">{item.event}</p>
+                <p className="font-medium">{notificationType(item.event)}</p>
                 <p className="muted">{item.message}</p>
                 <p className="text-xs muted">{new Date(item.createdAt).toLocaleString()}</p>
               </div>

@@ -42,7 +42,7 @@ export type CreatePropertyPayload = {
     city: string;
     pincode?: string;
   };
-  images: { url: string; type: "INTERIOR"; isPrimary: boolean }[];
+  images?: { url: string; type: "INTERIOR"; isPrimary: boolean }[];
 };
 
 export type PropertyStats = {

@@ -66,7 +66,7 @@ export function QueuePanel({
                 <p className="mt-0.5 truncate text-xs muted">{item.secondary}</p>
               ) : null}
               {item.meta ? (
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-wide muted">
+                <p className="mt-1 text-[10px] font-medium tracking-wide muted">
                   {item.meta}
                 </p>
               ) : null}

@@ -17,10 +17,12 @@ const lookup = (map: Record<string, LabelInfo>, value?: string, fallbackTone: To
 
 export const PROPERTY_STATUS: Record<string, LabelInfo> = {
   DRAFTED: { label: "Draft", tone: "neutral" },
-  UNVERIFIED: { label: "Pending review", tone: "warning" },
+  UNVERIFIED: { label: "Pending Review", tone: "warning" },
   VERIFIED: { label: "Live", tone: "success" },
+  EXPIRING_SOON: { label: "Expiring Soon", tone: "warning" },
   EXPIRED: { label: "Expired", tone: "danger" },
   SOLD: { label: "Sold", tone: "primary" },
+  DELETED: { label: "Deleted", tone: "danger" },
 };
 
 export const LISTING_TYPE: Record<string, LabelInfo> = {
@@ -29,7 +31,7 @@ export const LISTING_TYPE: Record<string, LabelInfo> = {
 };
 
 export const BROKER_STATUS: Record<string, LabelInfo> = {
-  PENDING_VERIFICATION: { label: "Pending", tone: "warning" },
+  PENDING_VERIFICATION: { label: "Pending Verification", tone: "warning" },
   VERIFIED: { label: "Verified", tone: "success" },
   SUSPENDED: { label: "Suspended", tone: "danger" },
   BLOCKED: { label: "Blocked", tone: "danger" },
@@ -49,8 +51,32 @@ export const PROPERTY_TYPE_LABEL: Record<string, string> = {
 
 export const FURNISHING_LABEL: Record<string, string> = {
   UN_FURNISHED: "Unfurnished",
-  SEMI_FURNISHED: "Semi-furnished",
-  FULLY_FURNISHED: "Fully furnished",
+  SEMI_FURNISHED: "Semi-Furnished",
+  FULLY_FURNISHED: "Fully Furnished",
+};
+
+export const FLOOR_LEVEL_LABEL: Record<string, string> = {
+  LOWER: "Lower Floor",
+  MIDDLE: "Middle Floor",
+  HIGHER: "Higher Floor",
+};
+
+export const PROPERTY_AGE_LABEL: Record<string, string> = {
+  NEW: "New",
+  UNDER_CONSTRUCTION: "Under Construction",
+  LESS_THAN_5_YEARS: "Less than 5 Years",
+  "5_TO_10_YEARS": "5–10 Years",
+  GREATER_THAN_10_YEARS: "More than 10 Years",
+};
+
+export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
+  BROKER_CONTACT_REQUEST: "Contact Request",
+  BROKER_DOWNLOADED_PHOTOS: "Photos Downloaded",
+  PROPERTY_EXPIRING_TOMORROW: "Expiring Tomorrow",
+  PROPERTY_EXPIRED: "Listing Expired",
+  PROPERTY_RENEWED: "Listing Renewed",
+  PROPERTY_VERIFIED: "Listing Verified",
+  PROPERTY_FAVORITED: "Listing Favorited",
 };
 
 export const propertyStatus = (value?: string) => lookup(PROPERTY_STATUS, value);
@@ -60,6 +86,8 @@ export const brokerRole = (value?: string) => lookup(BROKER_ROLE, value ?? "BROK
 
 export const label = (map: Record<string, string>, value?: string) =>
   value ? map[value] ?? humanize(value) : "";
+
+export const notificationType = (value?: string) => label(NOTIFICATION_TYPE_LABEL, value) || "Unknown";
 
 /** "2BHK Flat", from the BHK and property type, whichever shape the API sent. */
 export function propertyTitle(property: Property) {
@@ -133,4 +161,30 @@ export function formatDate(value?: string, withTime = false) {
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
+}
+
+/** Keep digits only for an Indian mobile input, stripping a pasted +91/0 prefix, max 10 digits. */
+export function sanitizeIndianMobile(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+}
+
+/** Last 10 digits when at least 10 digits are present, otherwise "". */
+export function normalizePhone(value?: string | null): string {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : "";
+}
+
+/** Standard Indian display format: "+91 98765 43210". Returns "" when empty. */
+export function formatPhone(value?: string | null): string {
+  const trimmed = String(value ?? "").trim();
+  if (!trimmed) return "";
+  const p = normalizePhone(trimmed);
+  if (!p) return trimmed.startsWith("+") ? trimmed : `+91 ${trimmed}`;
+  return `+91 ${p.slice(0, 5)} ${p.slice(5)}`;
 }

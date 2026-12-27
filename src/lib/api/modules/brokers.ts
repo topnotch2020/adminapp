@@ -38,7 +38,24 @@ export type BrokerDetail = {
   };
 };
 
+export type CreateBrokerPayload = {
+  fname: string;
+  lname?: string;
+  phone: string;
+  email?: string;
+  dob?: string;
+  status?: "VERIFIED" | "PENDING_VERIFICATION";
+  password?: string;
+  rentSlots?: number;
+  saleSlots?: number;
+  planName?: string;
+};
+
 export const brokersApi = {
+  async createBroker(payload: CreateBrokerPayload) {
+    const { data } = await api.post<{ data?: Broker }>("/admin/brokers", payload);
+    return unwrapEnvelope<Broker>(data);
+  },
   async detail(brokerId: string) {
     const { data } = await api.get<{ data?: BrokerDetail }>(`/admin/brokers/${brokerId}`);
     return unwrapEnvelope<BrokerDetail>(data);
