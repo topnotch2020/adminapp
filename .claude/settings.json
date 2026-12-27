@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(/ARCHITECTURE.md)",
+      "Edit(/CONTRIBUTING.md)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.github/**)",
+      "Edit(/.claude/**)",
+      "Edit(/src/app/layout.tsx)",
+      "Edit(/src/app/*/layout.tsx)",
+      "Edit(/src/components/providers/**)",
+      "Edit(/src/lib/admin-auth.ts)",
+      "Edit(/src/lib/api/**)",
+      "Edit(/src/lib/auth-storage.ts)",
+      "Edit(/src/lib/config.ts)",
+      "Edit(/next.config.ts)",
+      "Edit(/package.json)",
+      "Edit(/tsconfig.json)",
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr review *)",
+      "PowerShell(git push *)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(gh pr review *)"
+    ]
+  }
+}

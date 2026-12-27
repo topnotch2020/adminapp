@@ -41,9 +41,12 @@ export function PostedByChip({ property }: { property: Property }) {
 
 /** Full listing view for the side panel. `actions` renders the admin buttons. */
 export function PropertyDetail({ property, actions }: { property: Property; actions: ReactNode }) {
-  const images = (property.images ?? []).map((image) => image?.url).filter((url): url is string => Boolean(url));
-  const initialIndex = Math.max(0, (property.images ?? []).findIndex((image) => image?.isPrimary));
-  const [active, setActive] = useState(initialIndex);
+  // Cover photo first, the rest in upload order
+  const images = [...(property.images ?? [])]
+    .sort((a, b) => Number(Boolean(b?.isPrimary)) - Number(Boolean(a?.isPrimary)))
+    .map((image) => image?.url)
+    .filter((url): url is string => Boolean(url));
+  const [active, setActive] = useState(0);
   const status = propertyStatus(property.status);
   const type = listingType(property.listingType);
   const broker = brokerOf(property);
@@ -89,6 +92,7 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
           className="h-64 w-full sm:h-72"
           width={1200}
           height={720}
+          fit="contain"
         />
         {images.length > 1 ? (
           <div className="flex gap-2 overflow-x-auto pb-1">
