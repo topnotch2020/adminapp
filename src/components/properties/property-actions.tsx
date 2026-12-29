@@ -149,10 +149,10 @@ function bulkConfirmFor(eligible: Property[], totalSelected: number, key: Action
     case "REJECT":
       return {
         title: `Reject ${count} ${plural}?`,
-        description: bulkDescription(`${count} ${plural} won't go live and will return to draft.`, eligible, totalSelected),
+        description: bulkDescription(`${count} ${plural} won't go live and will show as Rejected.`, eligible, totalSelected),
         confirmLabel: `Reject ${count} ${plural}`,
         tone: "danger",
-        reasonLabel: "Reason (optional)",
+        reasonLabel: "Reason (optional). The broker will see this.",
       };
     case "EXTEND": {
       const allExpired = eligible.every((property) => property.status === "EXPIRED");
@@ -215,7 +215,7 @@ function confirmFor(property: Property, key: ActionKey): ConfirmOptions | null {
         description: `${name}${project} won't go live.`,
         confirmLabel: "Reject listing",
         tone: "danger",
-        reasonLabel: "Reason (optional)",
+        reasonLabel: "Reason (optional). The broker will see this.",
       };
     case "EXTEND":
       return {

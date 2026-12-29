@@ -12,6 +12,7 @@ Use the headings Added, Changed, Fixed, Removed and Security.
 
 ### Fixed
 
+- A rejected listing shows as Rejected, with the reason, instead of Draft. The reject box says the broker will see the reason.
 - The large photo on a listing now shows the whole picture instead of a cropped copy. Cards and thumbnails keep their uniform crop.
 - The cover photo now comes first in a listing's gallery.
 
