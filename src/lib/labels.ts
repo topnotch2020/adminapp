@@ -80,6 +80,16 @@ export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
 };
 
 export const propertyStatus = (value?: string) => lookup(PROPERTY_STATUS, value);
+/** A listing's own status. A rejected one is stored as a draft, so `propertyStatus` alone cannot tell. */
+export const listingStatus = (property: Pick<Property, "status" | "rejection">): LabelInfo =>
+  property.status === "DRAFTED" && property.rejection
+    ? { label: "Rejected", tone: "danger" }
+    : propertyStatus(property.status);
+
+/** For filters and totals, where the API counts drafts and rejected listings together. */
+export const statusGroupLabel = (value?: string) =>
+  value === "DRAFTED" ? "Draft or rejected" : propertyStatus(value).label;
+
 export const listingType = (value?: string) => lookup(LISTING_TYPE, value);
 export const brokerStatus = (value?: string) => lookup(BROKER_STATUS, value ?? "PENDING_VERIFICATION");
 export const brokerRole = (value?: string) => lookup(BROKER_ROLE, value ?? "BROKER");

@@ -34,6 +34,19 @@ npm install
 npm run dev
 ```
 
+## Crash reports
+
+Off until these are set where the console is built:
+
+| Setting | Use |
+|---|---|
+| `NEXT_PUBLIC_SENTRY_DSN` | The Sentry project's address. Turns reports on |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | Name of the environment, such as `production` |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Where source maps are uploaded |
+| `SENTRY_AUTH_TOKEN` | Secret. Uploads source maps during the build |
+
+`src/lib/safe-report.ts` lists everything a report may contain.
+
 ## API Contract Stability
 
 All network calls are centralized in:
