@@ -9,6 +9,7 @@ Use the headings Added, Changed, Fixed, Removed and Security.
 
 - This changelog, the change rules in CONTRIBUTING.md, and a link to the architecture in `topnotch2020/brokerloop`.
 - `change-control` check: every pull request needs a changelog entry, and core file changes need a link to an architecture update.
+- `npm run check` runs lint, types, tests and the build. First test: phone numbers and expiry wording. (topnotch2020/brokerloop#46)
 
 ### Fixed
 
