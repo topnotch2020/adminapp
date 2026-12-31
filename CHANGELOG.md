@@ -9,6 +9,7 @@ Use the headings Added, Changed, Fixed, Removed and Security.
 
 - This changelog, the change rules in CONTRIBUTING.md, and a link to the architecture in `topnotch2020/brokerloop`.
 - `change-control` check: every pull request needs a changelog entry, and core file changes need a link to an architecture update.
+- Crash reports go to Sentry, without personal details. Off until `NEXT_PUBLIC_SENTRY_DSN` is set for a build. A page that cannot be drawn now shows `Something went wrong` with a Try again button. (topnotch2020/brokerloop#34)
 
 ### Fixed
 
