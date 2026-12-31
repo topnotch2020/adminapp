@@ -14,7 +14,7 @@ import {
   label,
   listingType,
   propertyAddress,
-  propertyStatus,
+  listingStatus,
   propertyTitle,
 } from "@/lib/labels";
 import type { Property } from "@/types/domain";
@@ -47,7 +47,7 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
     .map((image) => image?.url)
     .filter((url): url is string => Boolean(url));
   const [active, setActive] = useState(0);
-  const status = propertyStatus(property.status);
+  const status = listingStatus(property);
   const type = listingType(property.listingType);
   const broker = brokerOf(property);
   const isRent = property.listingType === "RENT";
@@ -118,6 +118,13 @@ export function PropertyDetail({ property, actions }: { property: Property; acti
           </div>
         ) : null}
       </div>
+
+      {property.status === "DRAFTED" && property.rejection ? (
+        <div className="rounded-xl border px-3 py-2" style={{ borderColor: "var(--danger)", background: "var(--surface-2)" }}>
+          <p className="font-medium">Rejected on {formatDate(property.rejection.rejectedAt)}</p>
+          <p className="whitespace-pre-wrap break-words muted">{property.rejection.reason || "No reason was given"}</p>
+        </div>
+      ) : null}
 
       {/* Title */}
       <div className="space-y-2">

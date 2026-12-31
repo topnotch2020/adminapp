@@ -10,7 +10,7 @@ import { PanelSkeleton, StatCardSkeleton } from "@/components/ui/skeleton";
 import { WelcomeBanner } from "@/components/ui/welcome-banner";
 import { useMetrics } from "@/components/providers/metrics-provider";
 import { routePaths } from "@/lib/config";
-import { brokerStatus, propertyStatus } from "@/lib/labels";
+import { brokerStatus, statusGroupLabel } from "@/lib/labels";
 import { systemApi } from "@/lib/api/modules/system";
 import type { AuditLog } from "@/types/domain";
 import {
@@ -59,7 +59,7 @@ export default function DashboardPage() {
   }, [metrics]);
 
   const propertyBreakdown = (metrics?.propertyStatusBreakdown ?? []).map((row) => ({
-    label: propertyStatus(row.status).label,
+    label: statusGroupLabel(row.status),
     value: row.count,
   }));
 

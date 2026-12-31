@@ -19,7 +19,8 @@ import {
   formatPhone,
   formatPrice,
   propertyAddress,
-  propertyStatus,
+  listingStatus,
+  statusGroupLabel,
   propertyTitle,
 } from "@/lib/labels";
 import type { Broker, Property } from "@/types/domain";
@@ -215,10 +216,10 @@ export default function BrokerProfilePage() {
               <FilterPill active={statusFilter === "ALL"} onClick={() => setStatusFilter("ALL")}>
                 All · {listings.length}
               </FilterPill>
-              {Object.entries(PROPERTY_STATUS).map(([value, info]) =>
+              {Object.keys(PROPERTY_STATUS).map((value) =>
                 statusCounts[value] ? (
                   <FilterPill key={value} active={statusFilter === value} onClick={() => setStatusFilter(value)}>
-                    {info.label} · {statusCounts[value]}
+                    {statusGroupLabel(value)} · {statusCounts[value]}
                   </FilterPill>
                 ) : null
               )}
@@ -236,7 +237,7 @@ export default function BrokerProfilePage() {
           ) : (
             <ul className="divide-y" style={{ borderColor: "var(--border)" }}>
               {filtered.map((property) => {
-                const info = propertyStatus(property.status);
+                const info = listingStatus(property);
                 const cover = coverImage(property);
                 return (
                   <li
