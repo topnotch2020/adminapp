@@ -39,6 +39,8 @@ export type Property = {
       };
   listingType?: string;
   status?: string;
+  /** Set while a listing is rejected and not sent again. Its status is then DRAFTED. */
+  rejection?: { reason?: string; rejectedAt?: string };
   bhkType?: string;
   propertyType?: { value?: string; label?: string } | string;
   pricing?: { price?: number; formattedPrice?: string; deposit?: number; maintenance?: number };

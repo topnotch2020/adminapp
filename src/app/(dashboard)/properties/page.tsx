@@ -20,7 +20,8 @@ import {
   formatPrice,
   listingType as listingTypeInfo,
   propertyAddress,
-  propertyStatus,
+  listingStatus,
+  statusGroupLabel,
   propertyTitle,
 } from "@/lib/labels";
 import type { Property } from "@/types/domain";
@@ -221,8 +222,8 @@ export default function PropertiesPage() {
           <AreaAutocomplete value={areaFilter} onChange={setAreaFilter} placeholder="Area" className="input w-full" />
           <select className="input w-full" value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="ALL">Any status</option>
-            {Object.entries(PROPERTY_STATUS).map(([value, info]) => (
-              <option key={value} value={value}>{info.label}</option>
+            {Object.keys(PROPERTY_STATUS).map((value) => (
+              <option key={value} value={value}>{statusGroupLabel(value)}</option>
             ))}
           </select>
           <select
@@ -381,7 +382,7 @@ export default function PropertiesPage() {
               {paged.map((property) => {
                 const id = idOf(property);
                 const isSelected = selectedSet.has(id);
-                const statusInfo = propertyStatus(property.status);
+                const statusInfo = listingStatus(property);
                 const typeInfo = listingTypeInfo(property.listingType);
                 const broker = brokerOf(property);
                 const cover = coverImage(property);
@@ -521,7 +522,7 @@ function PropertyCard({
   onOpen: () => void;
   actions: React.ReactNode;
 }) {
-  const statusInfo = propertyStatus(property.status);
+  const statusInfo = listingStatus(property);
   const typeInfo = listingTypeInfo(property.listingType);
   const broker = brokerOf(property);
   const cover = coverImage(property);
